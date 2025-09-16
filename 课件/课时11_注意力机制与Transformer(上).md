@@ -317,29 +317,35 @@ class SimpleAttention:
         self.W_k = nn.Linear(d_model, d_model, bias=False)  # “答案”索引生成器
         self.W_v = nn.Linear(d_model, d_model, bias=False)  # “内容”生成器
     
-    def step1_linear_transformations(self, x):
+    def forward_simple(self, x):
         """
-        步骤1: 线性变换生成Q、K、V
+        简单的Self-Attention计算过程
         
-        直觉理解：
-        - 每个位置的词向量x通过三个不同的"视角"观察
-        - Q: 这个位置想要查找什么信息？
-        - K: 这个位置能提供什么信息的索引？
-        - V: 这个位置的实际内容价值是什么？
+        输入：x 表示一句话的所有词向量
+        输出：每个词的新表示（融合了上下文信息）
         """
-        print("步骤1: 线性变换")
-        print(f"输入 x 的形状: {x.shape}")  # [batch_size, seq_len, d_model]
+        print(f"📝 输入句子形状: {x.shape}")  # [批次, 句子长度, 词向量维度]
         
-        Q = self.W_q(x)
-        K = self.W_k(x) 
-        V = self.W_v(x)
+        # 步骤1：生成Q、K、V
+        Q = self.W_q(x)  # “我想找什么”
+        K = self.W_k(x)  # “我是什么”  
+        V = self.W_v(x)  # “我的实际内容”
+        print(f"✨ 生成Q、K、V，形状都是: {Q.shape}")
         
-        print(f"Q 的形状: {Q.shape}")
-        print(f"K 的形状: {K.shape}")
-        print(f"V 的形状: {V.shape}")
-        print()
+        # 步骤2：计算相似度得分
+        scores = torch.matmul(Q, K.transpose(-2, -1))  # Q 和 K 的点积
+        scores = scores / math.sqrt(self.d_model)  # 缩放，避免数值太大
+        print(f"📊 相似度得分形状: {scores.shape}")
         
-        return Q, K, V
+        # 步骤3：转换成注意力权重
+        attention_weights = F.softmax(scores, dim=-1)  # 转成概率分布
+        print(f"⚖️ 注意力权重形状: {attention_weights.shape}")
+        
+        # 步骤4：加权求和
+        output = torch.matmul(attention_weights, V)
+        print(f"🎆 输出形状: {output.shape}")
+        
+        return output, attention_weights
     
     def step2_compute_scores(self, Q, K):
         """
@@ -552,9 +558,9 @@ def geometric_interpretation():
 ### 4.1 为什么需要多头注意力？
 
 ```python
-class MultiHeadAttentionExplained:
+class SimpleMultiHeadAttention:
     """
-    详细解释Multi-Head Attention的设计动机和实现
+    简化版多头注意力：好比多个人同时阅读一篇文章
     """
     
     def __init__(self, d_model, num_heads):
@@ -572,27 +578,26 @@ class MultiHeadAttentionExplained:
         # 输出投影
         self.W_o = nn.Linear(d_model, d_model, bias=False)
     
-    def explain_motivation(self):
+    def why_multiple_heads(self):
         """
-        解释多头注意力的动机
+        为什么需要多个注意力头？
         """
-        print("多头注意力的设计动机:")
+        print("🤔 为什么要多个头？")
         print()
         
-        print("1. 表示子空间多样性")
-        print("   - 单个注意力头只能关注一种模式")
-        print("   - 多头可以并行关注不同类型的关系")
-        print("   - 例如：语法关系、语义关系、位置关系等")
+        print("👥 想象一个情景：")
+        print("   • 1个人阅读：只能发现一种模式")
+        print("   • 8个人同时阅读：可以发现多种模式")
         print()
         
-        print("2. 增加模型容量")
-        print("   - 在保持计算效率的同时增加参数量")
-        print("   - 每个头专注于不同的特征")
+        print("🔍 不同的关注点：")
+        print("   • 头1：关注语法关系（主谓宾）")
+        print("   • 头2：关注情感色彩")
+        print("   • 头3：关注时间关系")
+        print("   • 头4-8：发现其他隐藏模式")
         print()
         
-        print("3. 类比CNN的多通道")
-        print("   - CNN：多个卷积核捕获不同特征")
-        print("   - MultiHead：多个注意力头捕获不同关系")
+        print("🚀 好处：更全面的理解能力！")
         print()
     
     def demonstrate_head_specialization(self):

@@ -32,7 +32,20 @@
 
 ### 1.1 回顾：从Attention到Transformer
 
-![Transformer架构演进](https://miro.medium.com/v2/resize:fit:1400/1*BHzGVskWGS_3jEcYYi6miQ.png)
+```
+【Transformer架构演进示意图】
+
+RNN时代:  词1 → 词2 → 词3 → ...
+           串行处理，慢且会遗忘
+
+Attention时代: 词1 ↔ 词2 ↔ 词3
+             所有词都可以直接“对话”
+
+Transformer:  完全基于注意力的架构
+             • 并行计算
+             • 长距离依赖
+             • 可解释性
+```
 
 让我们从注意力机制的进化开始理解Transformer：
 
@@ -234,7 +247,23 @@ def visualize_positional_encoding():
 
 ### 2.1 完整Transformer架构
 
-![Transformer架构图](https://machinelearningmastery.com/wp-content/uploads/2021/08/attention_research_1.png)
+```
+【Transformer完整架构示意图】
+
+输入文本
+    ↓
+[编码器 Encoder]
+ • 多层Transformer块
+ • Self-Attention
+ • 位置编码
+    ↓
+[解码器 Decoder] 
+ • 多层Transformer块
+ • 掉譽Self-Attention 
+ • Cross-Attention
+    ↓
+输出文本
+```
 
 现在让我们实现完整的Transformer模型：
 
@@ -419,7 +448,19 @@ def visualize_attention(model, src_tokens, tgt_tokens):
 
 ### 3.1 BERT：双向编码器表示
 
-![BERT架构](https://jalammar.github.io/images/bert-feature-extraction-contextualized-embeddings.png)
+```
+【BERT架构示意图】
+
+输入: “我 爱 [MASK] 学习”
+      ↓
+  [词嵌入 + 位置编码]
+      ↓
+  【双向Transformer编码器】
+   • 12层(Base) / 24层(Large)
+   • 可以“看到”前后所有词
+      ↓
+输出: [MASK] = “AI” (预测)
+```
 
 BERT彻底改变了NLP任务的处理方式：
 
@@ -552,7 +593,19 @@ class BERTForClassification(nn.Module):
 
 ### 3.2 GPT：生成式预训练Transformer
 
-![GPT架构](https://jalammar.github.io/images/gpt2/gpt2-transformer-xl-block-summary.png)
+```
+【GPT架构示意图】
+
+输入: “今天天气很”
+      ↓
+  【单向Transformer解码器】
+   • 只能“看到”之前的词
+   • 逐个预测下一个词
+   • 12-96层（根据模型大小）
+      ↓
+输出: “好” → “，” → “适合” → “出去”...
+       (逐步生成完整句子)
+```
 
 GPT专注于文本生成任务：
 
@@ -1123,40 +1176,56 @@ class FineTuningTrainer:
 HuggingFace已成为NLP领域的标准工具库：
 
 ```python
-# 安装和导入
+# HuggingFace - AI界的“应用商店”
 """
-pip install transformers torch datasets tokenizers
+🚀 什么是HuggingFace？
+想象一个手机应用商店，但是专门放的是AI模型！
+
+📱 就像手机App Store:
+  • 想要什么功能就下载什么App
+  • 不用自己开发，直接使用
+
+🤖 HuggingFace也一样:
+  • 想要情感分析？直接用BERT
+  • 想要文本生成？直接用GPT
+  • 想要翻译？有特专的翻译模型
 """
 
-from transformers import (
-    AutoTokenizer, AutoModel, AutoModelForSequenceClassification,
-    BertTokenizer, BertModel, GPT2LMHeadModel, GPT2Tokenizer,
-    pipeline, Trainer, TrainingArguments
-)
-import torch
+# 简单安装：
+pip install transformers
 
-class HuggingFaceWorkflow:
-    """HuggingFace工作流程演示"""
+class SimpleHuggingFace:
+    """
+    HuggingFace 简单使用指南
+    就像使用手机应用一样简单！
+    """
     
     def __init__(self):
-        self.available_models = {
-            "BERT": ["bert-base-uncased", "bert-large-uncased", "bert-base-chinese"],
-            "GPT-2": ["gpt2", "gpt2-medium", "gpt2-large"],
-            "RoBERTa": ["roberta-base", "roberta-large"],
-            "ELECTRA": ["electra-small", "electra-base"],
-            "T5": ["t5-small", "t5-base", "t5-large"]
+        print("🎉 欢迎来到AI模型应用商店！")
+        self.popular_models = {
+            "📚 阅读理解": "BERT - 擅长理解文本",
+            "📝 写作创作": "GPT - 擅长生成文本",
+            "🗺️ 语言翻译": "T5 - 多语言翻译大师",
+            "📷 图片理解": "CLIP - 图文结合理解"
         }
     
-    def load_pretrained_model(self, model_name="bert-base-uncased"):
-        """加载预训练模型"""
-        # 自动选择合适的tokenizer和model
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
-        model = AutoModel.from_pretrained(model_name)
+    def one_line_ai(self, task_type, text):
+        """
+        一行代码使用AI！
+        就像打开手机应用一样简单
+        """
+        from transformers import pipeline
         
-        print(f"Loaded {model_name}")
-        print(f"Model parameters: {sum(p.numel() for p in model.parameters()):,}")
+        print(f"📱 正在打开{task_type}AI应用...")
         
-        return tokenizer, model
+        # 一行代码创建AI应用
+        ai_app = pipeline(task_type)
+        
+        print(f"✨ AI正在处理: {text}")
+        result = ai_app(text)
+        
+        print(f"🎆 AI结果: {result}")
+        return result
     
     def quick_inference(self, text="Hello, world!", model_name="bert-base-uncased"):
         """快速推理示例"""
@@ -1416,21 +1485,26 @@ class ModelDeployment:
 让我们深入了解ChatGPT等大语言模型的工作原理：
 
 ```python
-class LargeLanguageModel:
-    """大语言模型工作原理模拟"""
+class ChatGPTMystery:
+    """
+    解密ChatGPT等大模型的工作原理
+    用高中生能理解的方式解释
+    """
     
-    def __init__(self, model_size="small"):
-        self.model_scales = {
-            "small": {"parameters": "125M", "layers": 12, "heads": 12},
-            "medium": {"parameters": "1.3B", "layers": 24, "heads": 16},
-            "large": {"parameters": "6.7B", "layers": 32, "heads": 32},
-            "xl": {"parameters": "175B", "layers": 96, "heads": 96}
+    def __init__(self):
+        print("🤖 揭开ChatGPT的神秘面纱")
+        self.model_generations = {
+            "GPT-1 (2018)": "📚 就像一个刚学会读书的小学生",
+            "GPT-2 (2019)": "🎓 像一个初中生，能写出连贯的文章",
+            "GPT-3 (2020)": "🎨 像一个高中生，能多才多艺",
+            "GPT-4 (2023)": "🧠 像一个大学生，能理解图片和复杂推理"
         }
         
-        self.config = self.model_scales[model_size]
-        self.temperature = 0.7
-        self.top_p = 0.9
-        self.top_k = 50
+        self.creativity_settings = {
+            "📋 保守模式": "0.1 - 像一个谨慎的学生，答案很标准",
+            "⚖️ 平衡模式": "0.7 - 像一个正常的人，有点创意",
+            "🎨 创意模式": "1.2 - 像一个艺术家，回答很有想象力"
+        }
     
     def understanding_emergent_abilities(self):
         """理解涌现能力"""
